@@ -1,0 +1,296 @@
+/*
+ * Sniffer panel, compact popup styling.
+ * Scoped under .sniffer so it cannot leak into whatever the popup owner renders
+ * around it. Colours come from custom properties with a dark-mode override, so
+ * the palette flips in one place.
+ */
+
+.sniffer {
+  --sn-bg: #ffffff;
+  --sn-fg: #1c1e21;
+  --sn-muted: #6b7280;
+  --sn-border: #e3e5e8;
+  --sn-surface: #f6f7f9;
+  --sn-surface-hover: #eef0f3;
+  --sn-accent: #2563eb;
+  --sn-accent-fg: #ffffff;
+  --sn-danger: #dc2626;
+  --sn-radius: 6px;
+
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 10px;
+  box-sizing: border-box;
+  font: 13px/1.4 system-ui, -apple-system, 'Segoe UI', sans-serif;
+  color: var(--sn-fg);
+  background: var(--sn-bg);
+}
+
+@media (prefers-color-scheme: dark) {
+  .sniffer {
+    --sn-bg: #1c1e21;
+    --sn-fg: #e6e8eb;
+    --sn-muted: #9aa1ab;
+    --sn-border: #33373d;
+    --sn-surface: #26292e;
+    --sn-surface-hover: #2f333a;
+    --sn-accent: #3b82f6;
+    --sn-accent-fg: #ffffff;
+    --sn-danger: #f87171;
+  }
+}
+
+/* ---------------- action bar ---------------- */
+
+.sniffer__bar {
+  display: flex;
+  gap: 6px;
+}
+
+.sniffer__btn {
+  flex: 1;
+  padding: 6px 10px;
+  font: inherit;
+  font-weight: 500;
+  color: var(--sn-fg);
+  background: var(--sn-surface);
+  border: 1px solid var(--sn-border);
+  border-radius: var(--sn-radius);
+  cursor: pointer;
+}
+
+.sniffer__btn:hover:not(:disabled) {
+  background: var(--sn-surface-hover);
+}
+
+.sniffer__btn:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+.sniffer__btn--primary {
+  color: var(--sn-accent-fg);
+  background: var(--sn-accent);
+  border-color: transparent;
+}
+
+.sniffer__btn--primary:hover:not(:disabled) {
+  filter: brightness(1.1);
+  background: var(--sn-accent);
+}
+
+/* ---------------- status ---------------- */
+
+.sniffer__progress,
+.sniffer__empty,
+.sniffer__error {
+  margin: 0;
+  font-size: 12px;
+  color: var(--sn-muted);
+}
+
+.sniffer__progress {
+  font-variant-numeric: tabular-nums;
+}
+
+.sniffer__error {
+  padding: 6px 8px;
+  color: var(--sn-danger);
+  background: color-mix(in srgb, var(--sn-danger) 10%, transparent);
+  border-radius: var(--sn-radius);
+}
+
+.sniffer__empty {
+  padding: 16px 8px;
+  text-align: center;
+}
+
+/* ---------------- filter chips ---------------- */
+
+.sniffer__chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+.sniffer__chip {
+  padding: 3px 8px;
+  font: inherit;
+  font-size: 12px;
+  color: var(--sn-fg);
+  background: var(--sn-surface);
+  border: 1px solid var(--sn-border);
+  border-radius: 999px;
+  cursor: pointer;
+}
+
+.sniffer__chip:hover {
+  background: var(--sn-surface-hover);
+}
+
+.sniffer__chip.is-active {
+  color: var(--sn-accent-fg);
+  background: var(--sn-accent);
+  border-color: transparent;
+}
+
+.sniffer__chipCount {
+  font-variant-numeric: tabular-nums;
+  opacity: 0.7;
+}
+
+/* ---------------- tools row ---------------- */
+
+.sniffer__tools {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.sniffer__search {
+  flex: 1;
+  min-width: 0;
+  padding: 5px 8px;
+  font: inherit;
+  font-size: 12px;
+  color: var(--sn-fg);
+  background: var(--sn-surface);
+  border: 1px solid var(--sn-border);
+  border-radius: var(--sn-radius);
+}
+
+.sniffer__search::placeholder {
+  color: var(--sn-muted);
+}
+
+.sniffer__search:focus-visible,
+.sniffer__btn:focus-visible,
+.sniffer__chip:focus-visible,
+.sniffer__link:focus-visible {
+  outline: 2px solid var(--sn-accent);
+  outline-offset: 1px;
+}
+
+.sniffer__link {
+  flex: none;
+  padding: 2px 4px;
+  font: inherit;
+  font-size: 12px;
+  color: var(--sn-accent);
+  background: none;
+  border: none;
+  cursor: pointer;
+}
+
+.sniffer__link:hover:not(:disabled) {
+  text-decoration: underline;
+}
+
+.sniffer__link:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+/* ---------------- results ---------------- */
+
+.sniffer__list {
+  /* The popup itself is height-capped; the list is what scrolls. */
+  overflow-y: auto;
+  max-height: 340px;
+  margin: 0 -2px;
+  padding: 0 2px;
+}
+
+.sniffer__group + .sniffer__group {
+  margin-top: 10px;
+}
+
+.sniffer__groupHead {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  position: sticky;
+  top: 0;
+  padding: 4px 0;
+  background: var(--sn-bg);
+}
+
+.sniffer__groupTitle {
+  margin: 0;
+  font-size: 11px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--sn-muted);
+}
+
+.sniffer__items {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.sniffer__item + .sniffer__item {
+  border-top: 1px solid var(--sn-border);
+}
+
+.sniffer__row {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 5px 4px;
+  border-radius: var(--sn-radius);
+  cursor: pointer;
+}
+
+.sniffer__row:hover {
+  background: var(--sn-surface);
+}
+
+.sniffer__check {
+  flex: none;
+  margin: 2px 0 0;
+  accent-color: var(--sn-accent);
+}
+
+.sniffer__meta {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  /* min-width:0 is what actually lets the ellipsis engage inside a flex child. */
+  min-width: 0;
+  flex: 1;
+}
+
+.sniffer__name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.sniffer__sub {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  min-width: 0;
+  font-size: 11px;
+  color: var(--sn-muted);
+}
+
+.sniffer__origin {
+  flex: none;
+  padding: 0 4px;
+  font-size: 10px;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+  background: var(--sn-surface-hover);
+  border-radius: 3px;
+}
+
+.sniffer__url {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
