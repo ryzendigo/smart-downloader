@@ -1,4 +1,6 @@
-node_modules/
+
 dist/
-*.zip
 .DS_Store
+node_modules/
+smart-downloader.zip
+*.zip
