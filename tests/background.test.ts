@@ -43,6 +43,6 @@ describe('background cold start', () => {
     const ret = getListener()({ id: 1, filename: '/tmp/a.pdf', url: 'https://x.com/a.pdf' }, suggest)
     expect(ret).toBe(true)
     await vi.waitFor(() => expect(suggest).toHaveBeenCalled())
-    expect(suggest.mock.calls[0][0]).toBeDefined()
+    expect(suggest.mock.calls[0]?.[0]).toBeDefined()
   })
 })
