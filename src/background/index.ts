@@ -33,9 +33,14 @@ async function loadSettings(): Promise<Settings> {
   return DEFAULT_SETTINGS
 }
 
-async function prime(): Promise<void> {
-  cache = await loadSettings()
-  primed = true
+let priming: Promise<void> | null = null
+
+function prime(): Promise<void> {
+  priming = (async () => {
+    cache = await loadSettings()
+    primed = true
+  })()
+  return priming
 }
 
 // Prime on every worker wake-up, not just install: MV3 tears the worker down
@@ -106,14 +111,22 @@ async function patchHistory(
  * ------------------------------------------------------------------ */
 
 chrome.downloads.onDeterminingFilename.addListener((item, suggest) => {
-  // Not primed yet (cold start, first download of the session): defer to the
-  // browser rather than guess. Prime for next time.
+  // Cold start: the worker was woken by this very download, so settings are not
+  // loaded yet. Filing it with no rules would silently skip the first download
+  // after every idle period. Wait for the (fast) storage read and suggest
+  // asynchronously; returning true keeps the suggest callback alive.
   if (!primed) {
-    void prime()
-    suggest()
-    return
+    void (priming ?? prime()).finally(() => handleDownload(item, suggest))
+    return true
   }
+  handleDownload(item, suggest)
+  return undefined
+})
 
+function handleDownload(
+  item: chrome.downloads.DownloadItem,
+  suggest: (suggestion?: chrome.downloads.FilenameSuggestion) => void,
+): void {
   if (!cache.enabled) {
     suggest()
     return
@@ -171,7 +184,7 @@ chrome.downloads.onDeterminingFilename.addListener((item, suggest) => {
       message: result.path,
     })
   }
-})
+}
 
 /* ------------------------------------------------------------------ *
  * Keep history state in sync with reality
