@@ -79,7 +79,26 @@ chrome.storage.onChanged.addListener((changes, area) => {
  * History
  * ------------------------------------------------------------------ */
 
-async function pushHistory(entry: HistoryEntry, limit: number): Promise<void> {
+// History is one array under one key, so every update is read-modify-write.
+// Run them one at a time or concurrent downloads overwrite each other.
+let historyQueue: Promise<void> = Promise.resolve()
+function serialized(job: () => Promise<void>): Promise<void> {
+  historyQueue = historyQueue.then(job, job)
+  return historyQueue
+}
+
+function pushHistory(entry: HistoryEntry, limit: number): Promise<void> {
+  return serialized(() => pushHistoryNow(entry, limit))
+}
+
+function patchHistory(
+  downloadId: number,
+  patch: Partial<HistoryEntry>,
+): Promise<void> {
+  return serialized(() => patchHistoryNow(downloadId, patch))
+}
+
+async function pushHistoryNow(entry: HistoryEntry, limit: number): Promise<void> {
   try {
     const { history } = await chrome.storage.local.get('history')
     const list: HistoryEntry[] = Array.isArray(history) ? history : []
@@ -90,7 +109,7 @@ async function pushHistory(entry: HistoryEntry, limit: number): Promise<void> {
   }
 }
 
-async function patchHistory(
+async function patchHistoryNow(
   downloadId: number,
   patch: Partial<HistoryEntry>,
 ): Promise<void> {
