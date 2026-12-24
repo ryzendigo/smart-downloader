@@ -1,6 +1,6 @@
 {
   "name": "smart-downloader",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Rule-based automatic download filing for Chrome and Firefox.",
   "main": "index.js",
   "scripts": {
